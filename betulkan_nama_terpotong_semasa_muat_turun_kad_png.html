@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sistem Kad Hari Lahir Ahli</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Pembolehubah tema berwarna moden dan jelas dibaca */
+    :root {
+      --bg: #e0ebff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #334155;
+      --border: #93c5fd;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --gold: #9a3412;
+      --gold-bg: #ffedd5;
+      --sent: #065f46;
+      --sent-bg: #d1fae5;
+      --danger: #991b1b;
+      --danger-bg: #fee2e2;
+    }
+
+    * {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      background: linear-gradient(135deg, #dbeafe 0%, #ede9fe 48%, #e0f2fe 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (min-width: 640px) {
+      html, body {
+        font-size: 15px;
+      }
+    }
+
+    .surface-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 1.5px solid #93c5fd;
+      border-radius: 1.15rem;
+      box-shadow: 0 8px 24px -6px rgba(30, 58, 138, 0.14), 0 2px 6px -1px rgba(15, 23, 42, 0.05);
+    }
+
+    .member-item-card {
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 65%, #f5f3ff 100%);
+      border: 1.5px solid #93c5fd;
+      border-left: 5px solid #2563eb;
+      border-radius: 1rem;
+      box-shadow: 0 4px 14px -4px rgba(37, 99, 235, 0.14);
+    }
+
+    .member-item-card.is-sent {
+      border-left-color: #059669;
+      border-color: #6ee7b7;
+      background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 75%, #f0fdf4 100%);
+    }
+
+    .stat-card-blue {
+      background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 55%, #ffffff 100%);
+      border: 1.5px solid #60a5fa;
+      border-radius: 1.15rem;
+      box-shadow: 0 6px 18px -6px rgba(37, 99, 235, 0.22);
+    }
+
+    .stat-card-amber {
+      background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 55%, #ffffff 100%);
+      border: 1.5px solid #f59e0b;
+      border-radius: 1.15rem;
+      box-shadow: 0 6px 18px -6px rgba(217, 119, 6, 0.22);
+    }
+
+    .stat-card-emerald {
+      background: linear-gradient(135deg, #d1fae5 0%, #ecfdf5 55%, #ffffff 100%);
+      border: 1.5px solid #10b981;
+      border-radius: 1.15rem;
+      box-shadow: 0 6px 18px -6px rgba(5, 150, 105, 0.22);
+    }
+
+    .stat-card-purple {
+      background: linear-gradient(135deg, #ede9fe 0%, #f5f3ff 55%, #ffffff 100%);
+      border: 1.5px solid #8b5cf6;
+      border-radius: 1.15rem;
+      box-shadow: 0 6px 18px -6px rgba(124, 58, 237, 0.22);
+    }
+
+    .field-input {
+      width: 100%;
+      max-width: 100%;
+      min-height: 42px;
+      padding: 0.55rem 0.75rem;
+      border: 1.5px solid #93c5fd;
+      border-radius: 0.75rem;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      color: var(--text);
+      font-size: 0.875rem;
+      line-height: 1.35;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .field-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      color: #ffffff;
+      font-weight: 600;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.35);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+      color: #1e3a8a;
+      border: 1.5px solid #93c5fd;
+      font-weight: 600;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #dbeafe;
+      border-color: #60a5fa;
+    }
+
+    .btn-whatsapp {
+      background: linear-gradient(135deg, #16a34a 0%, #0d9488 100%);
+      color: #ffffff;
+      font-weight: 600;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 12px -2px rgba(22, 163, 74, 0.35);
+      transition: filter 0.15s ease;
+    }
+
+    .btn-whatsapp:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-danger-soft {
+      background: linear-gradient(135deg, #fee2e2 0%, #fef2f2 100%);
+      color: #991b1b;
+      border: 1.5px solid #fca5a5;
+      font-weight: 600;
+      border-radius: 0.75rem;
+    }
+
+    .btn-danger-soft:hover {
+      background: #fecaca;
+    }
+
+    .bottom-nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: linear-gradient(180deg, #f8fbff 0%, #e0ebff 100%);
+      backdrop-filter: blur(10px);
+      border-top: 1.5px solid #93c5fd;
+      box-shadow: 0 -6px 20px -6px rgba(30, 58, 138, 0.18);
+      padding: 0.45rem 0.25rem;
+    }
+
+    .bottom-nav-grid {
+      display: grid;
+      grid-template-columns: 1.38fr 0.78fr 1.05fr 0.72fr 1.02fr;
+      gap: 0.2rem;
+    }
+
+    @media (min-width: 640px) {
+      .bottom-nav-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+    }
+
+    .tab-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 0.45rem 0.12rem;
+      border-radius: 0.65rem;
+      font-weight: 700;
+      font-size: 9.5px;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      text-align: center;
+      color: #1e3a8a;
+      background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+      border: 1.5px solid #93c5fd;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    @media (min-width: 400px) {
+      .tab-pill {
+        font-size: 11px;
+        letter-spacing: normal;
+      }
+    }
+
+    .tab-pill.active {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35);
+    }
+
+    /* Templat Kad Hari Lahir */
+    .card-theme-royal {
+      background: linear-gradient(145deg, #1e1b4b 0%, #4c1d95 55%, #1e293b 100%);
+      color: #ffffff;
+      border: 2px solid #f59e0b;
+      box-shadow: 0 12px 28px -6px rgba(76, 29, 149, 0.45);
+    }
+
+    .card-theme-emerald {
+      background: linear-gradient(145deg, #064e3b 0%, #047857 55%, #0f172a 100%);
+      color: #ffffff;
+      border: 2px solid #fbbf24;
+      box-shadow: 0 12px 28px -6px rgba(4, 120, 87, 0.45);
+    }
+
+    .card-theme-crimson {
+      background: linear-gradient(145deg, #7f1d1d 0%, #be123c 55%, #1e1b4b 100%);
+      color: #ffffff;
+      border: 2px solid #fde68a;
+      box-shadow: 0 12px 28px -6px rgba(190, 18, 60, 0.45);
+    }
+
+    .card-theme-navy {
+      background: linear-gradient(145deg, #0f172a 0%, #1e40af 55%, #0284c7 100%);
+      color: #ffffff;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 12px 28px -6px rgba(30, 64, 175, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full overflow-x-hidden pb-24">
+
+  <!-- Notifikasi Toast (Ganti alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- SKRIN LOG MASUK / KUNCI KESELAMATAN -->
+  <div id="login-screen" class="min-h-screen w-full flex items-center justify-center p-3 sm:p-4">
+    <div class="surface-card w-full max-w-md p-4 sm:p-6 shadow-md">
+      <div class="flex flex-col items-center text-center mb-4">
+        <div id="login-logo-box" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-800 text-white flex items-center justify-center font-bold text-base sm:text-lg shadow-sm overflow-hidden mb-2.5">
+          KH
+        </div>
+        <h1 id="login-org-title" class="text-base sm:text-xl font-bold text-slate-900 leading-snug break-normal">
+          SISTEM KAD HARI LAHIR AHLI
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+          Sila masukkan ID Pengguna dan Kata Laluan untuk membuka sistem.
+        </p>
+      </div>
+
+      <form id="login-form" class="space-y-3" novalidate>
+        <div>
+          <label for="login-id" class="block text-xs sm:text-sm font-semibold text-slate-800 mb-1">ID Pengguna</label>
+          <input id="login-id" type="text" class="field-input text-sm" placeholder="Masukkan ID pengguna" autocomplete="username" required />
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs sm:text-sm font-semibold text-slate-800 mb-1">Kata Laluan</label>
+          <input id="login-password" type="password" class="field-input text-sm" placeholder="Masukkan kata laluan" autocomplete="current-password" required />
+        </div>
+        <div id="login-error" class="hidden text-xs sm:text-sm font-medium text-red-800 bg-red-100 border border-red-300 rounded-xl p-2.5">
+          ID Pengguna atau Kata Laluan tidak sah.
+        </div>
+        <button type="submit" class="btn-primary w-full py-2.5 px-4 text-sm sm:text-base cursor-pointer">
+          Log Masuk
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 border-t border-blue-100 text-[11px] sm:text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-center sm:text-left">
+        <span>Log masuk lalai: <strong class="text-slate-900">admin</strong> / <strong class="text-slate-900">123456</strong></span>
+        <span class="text-emerald-700 font-semibold">Penyimpanan Tempatan Aktif</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="app-screen" class="hidden w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5 pb-8 space-y-4">
+
+    <!-- HEADER APLIKASI -->
+    <header class="surface-card p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div id="header-logo-box" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-bold text-lg shrink-0 overflow-hidden shadow-sm">
+          KH
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 id="header-org-name" class="text-lg sm:text-xl font-bold text-indigo-950 break-words">
+              SISTEM KAD HARI LAHIR AHLI
+            </h1>
+            <span id="role-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-900 border border-indigo-300">
+              Pengurus
+            </span>
+            <span id="sync-status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
+              Selari Automatik Aktif
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-blue-900/80 font-medium mt-1">
+            8 Medan Ahli · Kalendar Tahunan · Kad &amp; WhatsApp · Selari Automatik
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+        <label class="btn-primary flex-1 sm:flex-none px-4 py-2.5 text-sm cursor-pointer text-center">
+          <span>Import CSV Ahli</span>
+          <input id="header-csv-import-input" type="file" accept=".csv,text/csv" class="hidden" />
+        </label>
+        <button id="btn-open-add-modal" type="button" class="btn-secondary flex-1 sm:flex-none px-4 py-2.5 text-sm cursor-pointer">
+          + Tambah Ahli
+        </button>
+        <button id="btn-lock-app" type="button" class="btn-secondary flex-1 sm:flex-none px-4 py-2.5 text-sm cursor-pointer">
+          Kunci / Log Keluar
+        </button>
+      </div>
+    </header>
+
+    <!-- KANDUNGAN TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="space-y-4">
+      <!-- 4 Kad Ringkasan -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="stat-card-blue p-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-blue-800">Jumlah Ahli</p>
+          <p id="stat-total-members" class="text-2xl sm:text-3xl font-extrabold text-blue-950 mt-1">0</p>
+          <p class="text-xs text-slate-600 mt-1">Semua rekod aktif</p>
+        </div>
+        <div class="stat-card-amber p-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-amber-800">Hari Lahir Bulan Ini</p>
+          <p id="stat-month-birthdays" class="text-2xl sm:text-3xl font-extrabold text-amber-700 mt-1">0</p>
+          <p id="stat-current-month-label" class="text-xs text-slate-600 mt-1">Bulan Semasa</p>
+        </div>
+        <div class="stat-card-emerald p-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">Kad Sudah Dihantar</p>
+          <p id="stat-sent-cards" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">0</p>
+          <p class="text-xs text-slate-600 mt-1">Status ditanda dihantar</p>
+        </div>
+        <div class="stat-card-purple p-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-purple-800">Belum Dihantar (Bulan Ini)</p>
+          <p id="stat-pending-month" class="text-2xl sm:text-3xl font-extrabold text-purple-800 mt-1">0</p>
+          <p class="text-xs text-slate-600 mt-1">Menunggu ucapan WhatsApp</p>
+        </div>
+      </div>
+
+      <!-- Senarai Hari Lahir Terdekat / Bulan Ini -->
+      <div class="surface-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-indigo-950">Senarai Hari Lahir Bulan Ini</h2>
+            <p class="text-xs sm:text-sm text-slate-600">Paparan penuh 8 medan ahli dan tindakan pantas kad WhatsApp.</p>
+          </div>
+          <span id="dashboard-month-pill" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+            Bulan Ini
+          </span>
+        </div>
+
+        <div id="dashboard-birthday-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- KANDUNGAN TAB 2: SENARAI AHLI (8 MEDAN PENUH) -->
+    <section id="tab-members" class="hidden space-y-4">
+      <div class="surface-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-indigo-950">Senarai Ahli (8 Tajuk Utama)</h2>
+            <p class="text-xs sm:text-sm text-slate-600">
+              No Ahli · Nama · No KP · Nama Cawangan · Nama Bahagian · PDM · Tarikh Lahir · No Tel
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="btn-secondary px-3.5 py-2 text-xs sm:text-sm cursor-pointer inline-flex items-center gap-1.5">
+              <span>Import CSV</span>
+              <input id="csv-import-input" type="file" accept=".csv,text/csv" class="hidden" />
+            </label>
+            <button id="btn-export-csv" type="button" class="btn-secondary px-3.5 py-2 text-xs sm:text-sm cursor-pointer">
+              Eksport CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Carian & Penapis -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <input id="member-search-input" type="text" class="field-input" placeholder="Cari No Ahli, Nama, No KP, Cawangan, PDM, No Tel..." />
+          </div>
+          <div>
+            <select id="member-status-filter" class="field-input">
+              <option value="all">Semua Status</option>
+              <option value="sent">Sudah Dihantar</option>
+              <option value="pending">Belum Dihantar</option>
+            </select>
+          </div>
+          <div>
+            <select id="member-month-filter" class="field-input">
+              <option value="all">Semua Bulan Lahir</option>
+              <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Mac</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Jun</option>
+              <option value="7">Julai</option>
+              <option value="8">Ogos</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Disember</option>
+            </select>
+          </div>
+          <div>
+            <select id="member-branch-filter" class="field-input">
+              <option value="all">Semua Cawangan / Bahagian / PDM</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Senarai Kad Ahli -->
+        <div id="members-list-container" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- KANDUNGAN TAB 3: KALENDAR BULANAN BIASA -->
+    <section id="tab-calendar" class="hidden space-y-4">
+      <div class="surface-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-indigo-950">Kalendar Hari Lahir Bulanan</h2>
+            <p class="text-xs sm:text-sm text-slate-600">Paparan satu bulan dengan bilangan ahli hari lahir pada setiap haribulan.</p>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <button id="btn-prev-month" type="button" class="btn-secondary px-3 py-2 text-xs sm:text-sm cursor-pointer shrink-0">
+              &lt; Sebelum
+            </button>
+            <select id="calendar-month-filter" class="field-input flex-1 sm:w-44">
+              <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Mac</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Jun</option>
+              <option value="7">Julai</option>
+              <option value="8">Ogos</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Disember</option>
+            </select>
+            <button id="btn-next-month" type="button" class="btn-secondary px-3 py-2 text-xs sm:text-sm cursor-pointer shrink-0">
+              Berikut &gt;
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid Kalendar Satu Bulan -->
+        <div id="calendar-grid-container" class="w-full"></div>
+
+        <!-- Senarai Ahli Pada Haribulan Dipilih -->
+        <div id="calendar-day-details" class="space-y-3 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- KANDUNGAN TAB 4: KAD & WHATSAPP -->
+    <section id="tab-card" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Kawalan Pemilihan Ahli & Templat -->
+        <div class="surface-card p-4 sm:p-5 space-y-4">
+          <h2 class="text-base sm:text-lg font-bold text-indigo-950">Jana Kad &amp; Ucapan WhatsApp</h2>
+
+          <div>
+            <label for="card-member-select" class="block text-sm font-semibold text-blue-950 mb-1.5">Pilih Ahli</label>
+            <select id="card-member-select" class="field-input text-xs sm:text-sm truncate"></select>
+          </div>
+
+          <div>
+            <label for="card-theme-select" class="block text-sm font-semibold text-blue-950 mb-1.5">Reka Bentuk Kad</label>
+            <select id="card-theme-select" class="field-input">
+              <option value="card-theme-royal">Ungu Diraja &amp; Emas</option>
+              <option value="card-theme-emerald">Hijau Zamrud &amp; Emas</option>
+              <option value="card-theme-crimson">Merah Delima &amp; Emas</option>
+              <option value="card-theme-navy">Biru Korporat &amp; Perak</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="card-message-input" class="block text-sm font-semibold text-blue-950 mb-1.5">Teks Ucapan Hari Lahir</label>
+            <textarea id="card-message-input" rows="4" class="field-input"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button id="btn-send-whatsapp-card" type="button" class="btn-whatsapp w-full py-2.5 px-3 text-xs sm:text-sm cursor-pointer">
+              Hantar ke WhatsApp
+            </button>
+            <button id="btn-download-card-png" type="button" class="btn-primary w-full py-2.5 px-3 text-xs sm:text-sm cursor-pointer">
+              Muat Turun Kad (PNG)
+            </button>
+            <button id="btn-copy-whatsapp-text" type="button" class="btn-secondary w-full py-2.5 px-3 text-xs sm:text-sm cursor-pointer">
+              Salin Teks
+            </button>
+            <button id="btn-toggle-sent-studio" type="button" class="btn-secondary w-full py-2.5 px-3 text-xs sm:text-sm cursor-pointer">
+              Tanda Dihantar
+            </button>
+          </div>
+        </div>
+
+        <!-- Pratonton Kad Hari Lahir -->
+        <div class="surface-card p-4 sm:p-5 flex flex-col justify-between space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-bold text-indigo-950">Pratonton Kad Hari Lahir</h3>
+            <span id="card-status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap">
+              Belum Dihantar
+            </span>
+          </div>
+
+          <div id="birthday-card-preview" class="card-theme-royal rounded-2xl p-4 sm:p-6 flex flex-col justify-between min-h-[300px] space-y-4 relative overflow-hidden">
+            <div class="flex items-center justify-between gap-2">
+              <span id="card-dob-label" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-white/15 border border-amber-300/50 text-amber-200 tracking-wide">
+                Tarikh Lahir: -
+              </span>
+              <span class="text-lg">🎂</span>
+            </div>
+
+            <div class="space-y-1">
+              <p class="text-[10px] sm:text-xs uppercase tracking-[0.12em] text-amber-300 font-extrabold whitespace-nowrap">
+                ✦ SELAMAT HARI LAHIR ✦
+              </p>
+              <h4 id="card-name-label" class="text-base sm:text-xl font-extrabold text-white leading-snug break-normal">
+                NAMA AHLI
+              </h4>
+            </div>
+
+            <div class="bg-white/10 border border-white/20 rounded-xl p-3 sm:p-4">
+              <p id="card-wish-label" class="text-xs sm:text-sm text-white/95 leading-relaxed italic break-normal">
+                Semoga setiap langkah hidupmu sentiasa diiringi rahmat Ilahi, kesihatan yang berpanjangan, ketenangan hati, serta kebahagiaan bersama insan tersayang. Selamat menyambut hari kelahiran yang penuh bermakna.
+              </p>
+            </div>
+
+            <div class="border-t border-white/20 pt-3 flex items-center gap-3">
+              <div id="card-logo-box" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 border border-amber-300/40 flex items-center justify-center font-bold text-xs text-white overflow-hidden shrink-0">
+                KH
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-[10px] sm:text-[11px] uppercase tracking-wider text-amber-200/90 font-semibold">Ikhlas daripada,</p>
+                <p id="card-org-label" class="text-xs sm:text-sm font-extrabold text-amber-300 leading-snug break-normal">
+                  SISTEM KAD HARI LAHIR AHLI
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KANDUNGAN TAB 5: TETAPAN & SELARAS DATA -->
+    <section id="tab-settings" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Tetapan Organisasi & Logo -->
+        <div class="surface-card p-4 sm:p-5 space-y-4">
+          <h2 class="text-base sm:text-lg font-bold text-indigo-950">Tetapan Organisasi &amp; Ucapan</h2>
+
+          <div>
+            <label for="set-org-name" class="block text-sm font-semibold text-blue-950 mb-1.5">Nama Organisasi / Bahagian</label>
+            <input id="set-org-name" type="text" class="field-input" placeholder="Contoh: UMNO Bahagian Tebrau" />
+          </div>
+
+          <div>
+            <label for="set-logo-url" class="block text-sm font-semibold text-blue-950 mb-1.5">Logo Organisasi (Muat Naik Gambar atau Pautan URL)</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <label class="btn-secondary px-3.5 py-2.5 text-xs sm:text-sm cursor-pointer inline-flex items-center justify-center shrink-0">
+                <span>Pilih Fail Logo</span>
+                <input id="set-logo-file" type="file" accept="image/*" class="hidden" />
+              </label>
+              <input id="set-logo-url" type="url" class="field-input" placeholder="Atau tampal pautan imej (https://...)" />
+            </div>
+          </div>
+
+          <div>
+            <label for="set-default-wish" class="block text-sm font-semibold text-blue-950 mb-1.5">Templat Ucapan Hari Lahir Lalai</label>
+            <textarea id="set-default-wish" rows="3" class="field-input"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="set-admin-id" class="block text-sm font-semibold text-blue-950 mb-1.5">ID Pengguna Baharu</label>
+              <input id="set-admin-id" type="text" class="field-input" />
+            </div>
+            <div>
+              <label for="set-admin-pw" class="block text-sm font-semibold text-blue-950 mb-1.5">Kata Laluan Baharu</label>
+              <input id="set-admin-pw" type="text" class="field-input" />
+            </div>
+          </div>
+
+          <button id="btn-save-settings" type="button" class="btn-primary w-full py-3 px-4 text-sm cursor-pointer">
+            Simpan Tetapan Organisasi
+          </button>
+        </div>
+
+        <!-- Selaras Data Merentas Peranti (Telefon <-> Laptop) -->
+        <div class="surface-card p-4 sm:p-5 space-y-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-indigo-950">Selaras Data Telefon &amp; Laptop</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Sebarang perubahan yang disimpan pada peranti ini dikemas kini secara automatik. Gunakan kod/fail sandaran di bawah untuk memindahkan data antara telefon dan laptop.
+            </p>
+          </div>
+
+          <div class="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border border-blue-200 rounded-xl p-3.5 space-y-2 text-xs sm:text-sm text-slate-800">
+            <div class="flex items-center justify-between">
+              <span class="font-medium">Status Penyimpanan Automatik:</span>
+              <span class="font-bold text-emerald-700">Aktif (LocalStorage + Auto-Sync)</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-medium">Kemas Kini Terakhir:</span>
+              <span id="last-saved-time" class="font-bold text-blue-950">-</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-medium">Jumlah Rekod Tersimpan:</span>
+              <span id="settings-record-count" class="font-bold text-blue-950">0 Ahli</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-export-json" type="button" class="btn-primary flex-1 py-2.5 px-3.5 text-xs sm:text-sm cursor-pointer">
+              Muat Turun Fail Sandaran (.JSON)
+            </button>
+            <label class="btn-secondary flex-1 py-2.5 px-3.5 text-xs sm:text-sm cursor-pointer text-center">
+              <span>Pulih Fail Sandaran (.JSON)</span>
+              <input id="json-import-input" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+
+          <div class="pt-2 border-t border-blue-100 space-y-2">
+            <button id="btn-clear-all-members" type="button" class="btn-danger-soft w-full py-2.5 px-4 text-xs sm:text-sm cursor-pointer">
+              Kosongkan Semua Ahli (Sedia Import CSV Baharu)
+            </button>
+            <button id="btn-reset-demo" type="button" class="btn-secondary w-full py-2.5 px-4 text-xs sm:text-sm cursor-pointer">
+              Tetapkan Semula Contoh 8 Medan Ahli
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BAR NAVIGASI TAB BAWAH SKRIN (MENU UTAMA PENUH) -->
+  <nav id="bottom-nav-bar" aria-label="Navigasi Utama" class="hidden bottom-nav-bar">
+    <div class="max-w-6xl mx-auto bottom-nav-grid px-0.5">
+      <button type="button" data-tab="dashboard" class="tab-pill active">Dashboard</button>
+      <button type="button" data-tab="members" class="tab-pill">Ahli</button>
+      <button type="button" data-tab="calendar" class="tab-pill">Kalendar</button>
+      <button type="button" data-tab="card" class="tab-pill">Kad</button>
+      <button type="button" data-tab="settings" class="tab-pill">Tetapan</button>
+    </div>
+  </nav>
+
+  <!-- MODAL TAMBAH / EDIT AHLI (8 MEDAN PENUH) -->
+  <div id="member-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="surface-card w-full max-w-xl p-5 sm:p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-blue-100 pb-3">
+        <h3 id="modal-member-title" class="text-lg font-bold text-indigo-950">Tambah Rekod Ahli</h3>
+        <button id="btn-close-member-modal" type="button" class="btn-secondary px-3 py-1 text-xs cursor-pointer">Tutup</button>
+      </div>
+
+      <form id="member-form" class="space-y-3.5" novalidate>
+        <input id="form-member-internal-id" type="hidden" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="f-no-ahli" class="block text-xs font-bold text-blue-900 mb-1">1. No Ahli *</label>
+            <input id="f-no-ahli" type="text" class="field-input" placeholder="Contoh: 1001" required />
+          </div>
+          <div>
+            <label for="f-no-kp" class="block text-xs font-bold text-indigo-900 mb-1">3. No KP *</label>
+            <input id="f-no-kp" type="text" class="field-input" placeholder="Contoh: 850412015522" required />
+          </div>
+        </div>
+
+        <div>
+          <label for="f-nama" class="block text-xs font-bold text-slate-900 mb-1">2. Nama Penuh *</label>
+          <input id="f-nama" type="text" class="field-input" placeholder="Contoh: AHMAD BIN ALI" required />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="f-nama-cawangan" class="block text-xs font-bold text-teal-900 mb-1">4. Nama Cawangan</label>
+            <input id="f-nama-cawangan" type="text" class="field-input" placeholder="Contoh: TAMAN KENCHANA" />
+          </div>
+          <div>
+            <label for="f-nama-bahagian" class="block text-xs font-bold text-cyan-900 mb-1">5. Nama Bahagian</label>
+            <input id="f-nama-bahagian" type="text" class="field-input" placeholder="Contoh: TEBRAU" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="f-pdm" class="block text-xs font-bold text-purple-900 mb-1">6. PDM</label>
+            <input id="f-pdm" type="text" class="field-input" placeholder="Contoh: PDM TAMAN KENCHANA" />
+          </div>
+          <div>
+            <label for="f-tarikh-lahir" class="block text-xs font-bold text-amber-900 mb-1">7. Tarikh Lahir *</label>
+            <input id="f-tarikh-lahir" type="text" class="field-input" placeholder="DD/MM/YYYY" required />
+          </div>
+          <div>
+            <label for="f-no-tel" class="block text-xs font-bold text-emerald-900 mb-1">8. No Tel *</label>
+            <input id="f-no-tel" type="text" class="field-input" placeholder="Contoh: 60123456789" required />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-blue-100">
+          <button id="btn-cancel-member-modal" type="button" class="btn-secondary px-4 py-2.5 text-sm cursor-pointer">Batal</button>
+          <button type="submit" class="btn-primary px-5 py-2.5 text-sm cursor-pointer">Simpan Ahli</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PENGESAHAN PADAM (GANTI CONFIRM) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="surface-card w-full max-w-md p-5 sm:p-6 space-y-4">
+      <h3 class="text-lg font-bold text-indigo-950">Sahkan Tindakan</h3>
+      <p id="confirm-modal-message" class="text-sm text-slate-700 leading-relaxed">
+        Adakah anda pasti mahu memadam rekod ini?
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btn-confirm-cancel" type="button" class="btn-secondary px-4 py-2 text-sm cursor-pointer">Batal</button>
+        <button id="btn-confirm-ok" type="button" class="btn-danger-soft px-4 py-2 text-sm cursor-pointer">Ya, Teruskan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* Kunci penyimpanan kekal dalam pelayar */
+      const STORAGE_KEY = 'sistem_kad_harilahir_ahli_v1';
+      const SESSION_KEY = 'sistem_kad_harilahir_unlocked_v1';
+
+      const MONTH_NAMES_MS = [
+        'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
+        'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'
+      ];
+
+      const DEFAULT_WISH_TEXT = 'Semoga setiap langkah hidupmu sentiasa diiringi rahmat Ilahi, kesihatan yang berpanjangan, ketenangan hati, serta kebahagiaan bersama insan tersayang. Selamat menyambut hari kelahiran yang penuh bermakna.';
+
+      /* Data contoh lengkap 8 tajuk utama supaya terus sedia diuji */
+      function getDefaultMembers() {
+        const now = new Date();
+        const currentMonth = String(now.getMonth() + 1).padStart(2, '0');
+        const currentDay = String(now.getDate()).padStart(2, '0');
+        return [
+          {
+            id: 'm_1001',
+            noAhli: '1001',
+            nama: 'AISHAH BINTI AHMAD',
+            noKp: '781115015432',
+            namaCawangan: 'TAMAN KENCHANA',
+            namaBahagian: 'TEBRAU',
+            pdm: 'PDM TAMAN KENCHANA',
+            tarikhLahir: currentDay + '/' + currentMonth + '/1978',
+            noTel: '60123456789',
+            sentYear: null
+          },
+          {
+            id: 'm_1002',
+            noAhli: '1002',
+            nama: 'MOHD ZULKIFLI BIN HASSAN',
+            noKp: '820520015111',
+            namaCawangan: 'BANDAR TIRAM',
+            namaBahagian: 'TEBRAU',
+            pdm: 'PDM BANDAR TIRAM',
+            tarikhLahir: '20/05/1982',
+            noTel: '60137778899',
+            sentYear: null
+          },
+          {
+            id: 'm_1003',
+            noAhli: '1003',
+            nama: 'NORAZLINA BINTI IBRAHIM',
+            noKp: '900814016224',
+            namaCawangan: 'ULU TIRAM',
+            namaBahagian: 'TEBRAU',
+            pdm: 'PDM ULU TIRAM',
+            tarikhLahir: '14/08/1990',
+            noTel: '60197654321',
+            sentYear: null
+          },
+          {
+            id: 'm_1004',
+            noAhli: '1004',
+            nama: 'ABDUL RAHMAN BIN OTHMAN',
+            noKp: '690210015889',
+            namaCawangan: 'TAMAN DAYA',
+            namaBahagian: 'TEBRAU',
+            pdm: 'PDM TAMAN DAYA',
+            tarikhLahir: '10/' + currentMonth + '/1969',
+            noTel: '601112345678',
+            sentYear: new Date().getFullYear()
+          }
+        ];
+      }
+
+      /* Keadaan aplikasi berpusat */
+      let state = {
+        settings: {
+          orgName: 'SISTEM KAD HARI LAHIR AHLI',
+          logoUrl: '',
+          defaultWish: DEFAULT_WISH_TEXT,
+          adminId: 'admin',
+          adminPw: '123456'
+        },
+        members: [],
+        lastSaved: null
+      };
+
+      let activeTab = 'dashboard';
+      let selectedStudioMemberId = null;
+      let selectedCalendarMonth = new Date().getMonth() + 1;
+      let selectedCalendarDay = new Date().getDate();
+      let pendingConfirmCallback = null;
+
+      /* Fungsi bantuan keselamatan teks HTML */
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      /* Papar mesej pemberitahuan (Toast) tanpa alert() */
+      function showToast(message, type) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        const bgClass = type === 'error'
+          ? 'bg-red-800 text-white'
+          : type === 'success'
+            ? 'bg-emerald-800 text-white'
+            : 'bg-slate-900 text-white';
+        el.className = bgClass + ' pointer-events-auto rounded-xl px-4 py-3 text-sm font-medium shadow-lg transition-opacity duration-200';
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 250);
+        }, 3000);
+      }
+
+      /* Buka modal pengesahan tanpa confirm() */
+      function openConfirm(message, onConfirm) {
+        pendingConfirmCallback = onConfirm;
+        document.getElementById('confirm-modal-message').textContent = message;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        pendingConfirmCallback = null;
+        document.getElementById('confirm-modal').classList.add('hidden');
+      }
+
+      /* Muat dan simpan data secara automatik (Selari Automatik) */
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state.settings = Object.assign({}, state.settings, parsed.settings || {});
+              if (!state.settings.defaultWish || state.settings.defaultWish.indexOf('Semoga dipanjangkan umur dalam keberkatan') !== -1) {
+                state.settings.defaultWish = DEFAULT_WISH_TEXT;
+              }
+              state.members = Array.isArray(parsed.members) ? parsed.members : getDefaultMembers();
+              state.lastSaved = parsed.lastSaved || new Date().toLocaleString('ms-MY');
+              return;
+            }
+          }
+        } catch (err) {
+          console.error('Ralat membaca simpanan tempatan:', err);
+        }
+        state.members = getDefaultMembers();
+        saveData(true);
+      }
+
+      function saveData(silent) {
+        try {
+          state.lastSaved = new Date().toLocaleString('ms-MY');
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          updateSyncInfo();
+          if (!silent) {
+            const badge = document.getElementById('sync-status-badge');
+            if (badge) {
+              badge.textContent = 'Disimpan & Selari (' + new Date().toLocaleTimeString('ms-MY') + ')';
+            }
+          }
+        } catch (err) {
+          console.error('Ralat menyimpan data:', err);
+          showToast('Amaran: Ruang simpanan pelayar penuh atau disekat.', 'error');
+        }
+      }
+
+      /* Selaraskan secara langsung jika tab/tetingkap lain mengemas kini data */
+      window.addEventListener('storage', function (e) {
+        if (e.key === STORAGE_KEY) {
+          loadData();
+          refreshAllViews();
+          showToast('Data dikemas kini secara automatik daripada tetingkap lain.', 'info');
+        }
+      });
+
+      /* Ekstrak bulan, hari, tahun daripada format tarikh (DD/MM/YYYY atau YYYY-MM-DD atau No KP) */
+      function expandScientificNumber(val) {
+        const s = String(val || '').trim();
+        const sciMatch = s.match(/^([+-]?\d+(?:\.\d+)?)[eE]([+-]?\d+)$/);
+        if (!sciMatch) return s;
+        const num = Number(s);
+        if (!Number.isFinite(num)) return s;
+        return num.toLocaleString('fullwide', { useGrouping: false });
+      }
+
+      function normalizeBirthYear(year) {
+        const currentYear = new Date().getFullYear();
+        const currentTwoDigit = currentYear % 100;
+        if (year < 100) {
+          return year > currentTwoDigit ? 1900 + year : 2000 + year;
+        }
+        if (year > currentYear) {
+          return year - 100;
+        }
+        return year;
+      }
+
+      function parseBirthDate(tarikhStr, noKpStr) {
+        if (tarikhStr) {
+          const clean = expandScientificNumber(tarikhStr).trim();
+          let m = clean.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
+          if (m) {
+            const day = parseInt(m[1], 10);
+            const month = parseInt(m[2], 10);
+            const year = normalizeBirthYear(parseInt(m[3], 10));
+            if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+              return { day, month, year, formatted: String(day).padStart(2, '0') + '/' + String(month).padStart(2, '0') + '/' + year };
+            }
+          }
+          m = clean.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
+          if (m) {
+            const year = normalizeBirthYear(parseInt(m[1], 10));
+            const month = parseInt(m[2], 10);
+            const day = parseInt(m[3], 10);
+            if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+              return { day, month, year, formatted: String(day).padStart(2, '0') + '/' + String(month).padStart(2, '0') + '/' + year };
+            }
+          }
+        }
+        if (noKpStr) {
+          const digits = expandScientificNumber(noKpStr).replace(/\D/g, '');
+          if (digits.length >= 6) {
+            const yy = parseInt(digits.slice(0, 2), 10);
+            const mm = parseInt(digits.slice(2, 4), 10);
+            const dd = parseInt(digits.slice(4, 6), 10);
+            const fullYear = normalizeBirthYear(yy);
+            if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+              return { day: dd, month: mm, year: fullYear, formatted: String(dd).padStart(2, '0') + '/' + String(mm).padStart(2, '0') + '/' + fullYear };
+            }
+          }
+        }
+        return null;
+      }
+
+      /* Normalisasi nombor telefon Malaysia untuk WhatsApp */
+      function normalizePhoneForWhatsApp(phoneStr) {
+        let digits = String(phoneStr || '').replace(/\D/g, '');
+        if (!digits) return '';
+        if (digits.startsWith('0')) {
+          digits = '6' + digits;
+        } else if (!digits.startsWith('60') && digits.length >= 8 && digits.length <= 10) {
+          digits = '60' + digits;
+        }
+        return digits;
+      }
+
+      /* Semak sama ada kad ahli sudah dihantar pada tahun semasa */
+      function isSentThisYear(member) {
+        const currentYear = new Date().getFullYear();
+        return Number(member.sentYear) === currentYear;
+      }
+
+      /* Bina pautan WhatsApp dengan ucapan peribadi */
+      function buildWhatsAppUrl(member, customWish) {
+        const phone = normalizePhoneForWhatsApp(member.noTel);
+        const wish = customWish || state.settings.defaultWish || DEFAULT_WISH_TEXT;
+        const org = state.settings.orgName || 'SISTEM KAD HARI LAHIR AHLI';
+        const parsed = parseBirthDate(member.tarikhLahir, member.noKp);
+        const dobDisplay = parsed ? parsed.formatted : (member.tarikhLahir || '-');
+        const text =
+          '*SELAMAT HARI LAHIR*\n' +
+          'Tarikh Lahir: ' + dobDisplay + '\n\n' +
+          'Kepada: *' + (member.nama || '') + '*\n\n' +
+          '_' + wish + '_\n\n' +
+          'Ikhlas daripada,\n*' + org + '*';
+        const encoded = encodeURIComponent(text);
+        return phone ? 'https://wa.me/' + phone + '?text=' + encoded : 'https://wa.me/?text=' + encoded;
+      }
+
+      /* Paparkan logo dan nama organisasi di seluruh antara muka */
+      function applyBranding() {
+        const org = state.settings.orgName || 'SISTEM KAD HARI LAHIR AHLI';
+        const logoUrl = (state.settings.logoUrl || '').trim();
+        const initials = org.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'KH';
+
+        document.getElementById('login-org-title').textContent = org;
+        document.getElementById('header-org-name').textContent = org;
+        document.getElementById('card-org-label').textContent = org;
+
+        const boxes = ['login-logo-box', 'header-logo-box', 'card-logo-box'];
+        boxes.forEach(id => {
+          const box = document.getElementById(id);
+          if (!box) return;
+          if (logoUrl) {
+            box.innerHTML = '<img src="' + escapeHtml(logoUrl) + '" alt="Logo" class="w-full h-full object-cover" onerror="this.parentElement.textContent=\'' + escapeHtml(initials) + '\'" />';
+          } else {
+            box.textContent = initials;
+          }
+        });
+
+        document.getElementById('set-org-name').value = org;
+        document.getElementById('set-logo-url').value = logoUrl;
+        document.getElementById('set-default-wish').value = state.settings.defaultWish || DEFAULT_WISH_TEXT;
+        document.getElementById('set-admin-id').value = state.settings.adminId || 'admin';
+        document.getElementById('set-admin-pw').value = state.settings.adminPw || '123456';
+      }
+
+      /* Kemas kini maklumat status selari di tab Tetapan */
+      function updateSyncInfo() {
+        const savedEl = document.getElementById('last-saved-time');
+        const countEl = document.getElementById('settings-record-count');
+        if (savedEl) savedEl.textContent = state.lastSaved || '-';
+        if (countEl) countEl.textContent = state.members.length + ' Ahli';
+      }
+
+      /* Jana paparan 8 medan ahli secara kemas, tersusun dan tidak memecahkan perkataan */
+      function renderEightFields(m) {
+        const parsed = parseBirthDate(m.tarikhLahir, m.noKp);
+        const dobText = parsed ? parsed.formatted : (m.tarikhLahir || '-');
+        const rows = [
+          { label: 'No Ahli', value: m.noAhli || '-', labelCls: 'text-blue-700', valCls: 'text-slate-900 font-semibold' },
+          { label: 'Nama', value: m.nama || '-', labelCls: 'text-indigo-800', valCls: 'text-slate-900 font-bold' },
+          { label: 'No KP', value: m.noKp || '-', labelCls: 'text-violet-700', valCls: 'text-slate-900 font-semibold' },
+          { label: 'Nama Cawangan', value: m.namaCawangan || '-', labelCls: 'text-teal-700', valCls: 'text-slate-900 font-semibold' },
+          { label: 'Nama Bahagian', value: m.namaBahagian || '-', labelCls: 'text-cyan-700', valCls: 'text-slate-900 font-semibold' },
+          { label: 'PDM', value: m.pdm || '-', labelCls: 'text-purple-700', valCls: 'text-slate-900 font-semibold' },
+          { label: 'Tarikh Lahir', value: dobText, labelCls: 'text-amber-700', valCls: 'text-slate-900 font-bold' },
+          { label: 'No Tel', value: m.noTel || '-', labelCls: 'text-emerald-700', valCls: 'text-slate-900 font-bold' }
+        ];
+
+        return (
+          '<div class="flex flex-col gap-1.5 text-xs sm:text-sm pt-2.5 border-t border-blue-100">' +
+            rows.map(r =>
+              '<div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">' +
+                '<span class="font-bold ' + r.labelCls + ' shrink-0">' + r.label + ':</span>' +
+                '<span class="' + r.valCls + ' break-normal leading-snug">' + escapeHtml(r.value) + '</span>' +
+              '</div>'
+            ).join('') +
+          '</div>'
+        );
+      }
+
+      /* Jana satu kad rekod ahli lengkap dengan tindakan */
+      function renderMemberCard(m, showDelete) {
+        const sent = isSentThisYear(m);
+        const hasMemberNo = Boolean(String(m.noAhli || '').trim() && String(m.noAhli || '').trim() !== '-');
+        const statusBadge = sent
+          ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 whitespace-nowrap">Sudah Dihantar</span>'
+          : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap">Belum Dihantar</span>';
+
+        const cardAccentClass = sent ? 'member-item-card is-sent' : 'member-item-card';
+
+        return (
+          '<div class="' + cardAccentClass + ' p-3.5 sm:p-4 space-y-2.5">' +
+            '<div class="space-y-1.5">' +
+              '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
+                (hasMemberNo
+                  ? '<span class="inline-flex items-center text-[11px] font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md whitespace-nowrap">No Ahli: ' + escapeHtml(m.noAhli) + '</span>'
+                  : '<span></span>') +
+                statusBadge +
+              '</div>' +
+              '<h3 class="text-sm sm:text-base font-extrabold text-indigo-950 leading-snug break-normal">' + escapeHtml(m.nama || 'Tanpa Nama') + '</h3>' +
+            '</div>' +
+            renderEightFields(m) +
+            '<div class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-blue-100">' +
+              '<button type="button" data-action="open-card" data-id="' + escapeHtml(m.id) + '" class="btn-primary px-3 py-1.5 text-xs cursor-pointer">Jana Kad</button>' +
+              '<button type="button" data-action="whatsapp-direct" data-id="' + escapeHtml(m.id) + '" class="btn-whatsapp px-3 py-1.5 text-xs cursor-pointer">WhatsApp</button>' +
+              '<button type="button" data-action="toggle-sent" data-id="' + escapeHtml(m.id) + '" class="btn-secondary px-3 py-1.5 text-xs cursor-pointer">' +
+                (sent ? 'Tanda Belum Dihantar' : 'Tanda Sudah Dihantar') +
+              '</button>' +
+              '<button type="button" data-action="edit-member" data-id="' + escapeHtml(m.id) + '" class="btn-secondary px-3 py-1.5 text-xs cursor-pointer">Edit</button>' +
+              (showDelete
+                ? '<button type="button" data-action="delete-member" data-id="' + escapeHtml(m.id) + '" class="btn-danger-soft px-3 py-1.5 text-xs cursor-pointer">Padam</button>'
+                : '') +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      /* Papar Dashboard */
+      function renderDashboard() {
+        const now = new Date();
+        const currentMonth = now.getMonth() + 1;
+        const monthName = MONTH_NAMES_MS[currentMonth - 1];
+
+        document.getElementById('stat-current-month-label').textContent = 'Bulan ' + monthName;
+        document.getElementById('dashboard-month-pill').textContent = monthName + ' ' + now.getFullYear();
+
+        const monthMembers = state.members.filter(m => {
+          const parsed = parseBirthDate(m.tarikhLahir, m.noKp);
+          return parsed && parsed.month === currentMonth;
+        }).sort((a, b) => {
+          const pa = parseBirthDate(a.tarikhLahir, a.noKp);
+          const pb = parseBirthDate(b.tarikhLahir, b.noKp);
+          return (pa ? pa.day : 99) - (pb ? pb.day : 99);
+        });
+
+        const totalSent = state.members.filter(isSentThisYear).length;
+        const pendingMonth = monthMembers.filter(m => !isSentThisYear(m)).length;
+
+        document.getElementById('stat-total-members').textContent = state.members.length;
+        document.getElementById('stat-month-birthdays').textContent = monthMembers.length;
+        document.getElementById('stat-sent-cards').textContent = totalSent;
+        document.getElementById('stat-pending-month').textContent = pendingMonth;
+
+        const listContainer = document.getElementById('dashboard-birthday-list');
+        if (monthMembers.length === 0) {
+          listContainer.innerHTML =
+            '<div class="rounded-xl border border-dashed border-blue-300 bg-blue-50/50 p-6 text-center text-sm text-slate-600">' +
+              'Tiada ahli yang menyambut hari lahir pada bulan ' + escapeHtml(monthName) + '.' +
+            '</div>';
+          return;
+        }
+
+        listContainer.innerHTML = monthMembers.map(m => renderMemberCard(m, false)).join('');
+      }
+
+      /* Kemas kini senarai pilihan Cawangan / Bahagian / PDM */
+      function populateBranchFilter() {
+        const select = document.getElementById('member-branch-filter');
+        if (!select) return;
+        const prev = select.value || 'all';
+        const groups = new Set();
+        state.members.forEach(m => {
+          [m.namaCawangan, m.namaBahagian, m.pdm].forEach(val => {
+            const clean = String(val || '').trim();
+            if (clean && clean !== '-') groups.add(clean);
+          });
+        });
+        const sorted = Array.from(groups).sort((a, b) => a.localeCompare(b));
+        select.innerHTML = '<option value="all">Semua Cawangan / Bahagian / PDM</option>' +
+          sorted.map(g => '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>').join('');
+        select.value = sorted.includes(prev) ? prev : 'all';
+      }
+
+      /* Papar Senarai Ahli & Carian */
+      function renderMembersList() {
+        populateBranchFilter();
+        const query = (document.getElementById('member-search-input').value || '').trim().toLowerCase();
+        const statusFilter = document.getElementById('member-status-filter').value;
+        const monthFilter = document.getElementById('member-month-filter').value;
+        const branchFilter = document.getElementById('member-branch-filter').value;
+
+        const filtered = state.members.filter(m => {
+          const sent = isSentThisYear(m);
+          if (statusFilter === 'sent' && !sent) return false;
+          if (statusFilter === 'pending' && sent) return false;
+
+          if (monthFilter !== 'all') {
+            const parsed = parseBirthDate(m.tarikhLahir, m.noKp);
+            if (!parsed || parsed.month !== parseInt(monthFilter, 10)) return false;
+          }
+
+          if (branchFilter !== 'all') {
+            const matchBranch = [m.namaCawangan, m.namaBahagian, m.pdm].some(
+              v => String(v || '').trim().toLowerCase() === branchFilter.toLowerCase()
+            );
+            if (!matchBranch) return false;
+          }
+
+          if (!query) return true;
+          const haystack = [
+            m.noAhli, m.nama, m.noKp, m.namaCawangan,
+            m.namaBahagian, m.pdm, m.tarikhLahir, m.noTel
+          ].join(' ').toLowerCase();
+          return haystack.includes(query);
+        });
+
+        const container = document.getElementById('members-list-container');
+        if (filtered.length === 0) {
+          container.innerHTML =
+            '<div class="rounded-xl border border-dashed border-blue-300 bg-blue-50/50 p-6 text-center text-sm text-slate-600">' +
+              'Tiada rekod ahli sepadan dengan carian atau penapis anda.' +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = filtered.map(m => renderMemberCard(m, true)).join('');
+      }
+
+      /* Papar Kalendar Bulanan Biasa (Grid Isnin - Ahad dengan bilangan ahli hari lahir setiap haribulan) */
+      function renderCalendar() {
+        const container = document.getElementById('calendar-grid-container');
+        const detailsContainer = document.getElementById('calendar-day-details');
+        const monthFilterEl = document.getElementById('calendar-month-filter');
+        if (!container || !detailsContainer) return;
+
+        const year = new Date().getFullYear();
+        const month = selectedCalendarMonth;
+        if (monthFilterEl) monthFilterEl.value = String(month);
+
+        const monthName = MONTH_NAMES_MS[month - 1];
+        const daysInMonth = new Date(year, month, 0).getDate();
+        if (selectedCalendarDay > daysInMonth) {
+          selectedCalendarDay = daysInMonth;
+        }
+
+        const byDay = {};
+        for (let d = 1; d <= daysInMonth; d++) {
+          byDay[d] = [];
+        }
+        state.members.forEach(m => {
+          const parsed = parseBirthDate(m.tarikhLahir, m.noKp);
+          if (parsed && parsed.month === month && byDay[parsed.day]) {
+            byDay[parsed.day].push(m);
+          }
+        });
+
+        const jsFirstDay = new Date(year, month - 1, 1).getDay();
+        const startOffset = (jsFirstDay + 6) % 7;
+
+        const dayHeaders = ['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'];
+        const totalMonthMembers = Object.values(byDay).reduce((acc, arr) => acc + arr.length, 0);
+
+        let html =
+          '<div class="rounded-2xl border border-blue-200 bg-white overflow-hidden shadow-xs">' +
+            '<div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white px-4 py-3 flex items-center justify-between">' +
+              '<h3 class="text-sm sm:text-base font-bold">' + escapeHtml(monthName + ' ' + year) + '</h3>' +
+              '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-300 text-indigo-950">' +
+                totalMonthMembers + ' Ahli Hari Lahir' +
+              '</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-7 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border-b border-blue-200 text-center">' +
+              dayHeaders.map((dh, idx) =>
+                '<div class="py-2 text-xs font-bold ' + (idx >= 5 ? 'text-rose-700' : 'text-indigo-900') + '">' + dh + '</div>'
+              ).join('') +
+            '</div>' +
+            '<div class="grid grid-cols-7 divide-x divide-y divide-blue-100">';
+
+        for (let i = 0; i < startOffset; i++) {
+          html += '<div class="min-h-[58px] sm:min-h-[68px] bg-slate-50/70"></div>';
+        }
+
+        const today = new Date();
+        const isCurrentMonth = (today.getMonth() + 1) === month && today.getFullYear() === year;
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const list = byDay[d] || [];
+          const count = list.length;
+          const isSelected = d === selectedCalendarDay;
+          const isToday = isCurrentMonth && today.getDate() === d;
+
+          let cellBg = 'bg-white hover:bg-blue-50/70';
+          if (isSelected) {
+            cellBg = 'bg-gradient-to-b from-blue-100 to-indigo-100 ring-2 ring-inset ring-indigo-600';
+          } else if (count > 0) {
+            cellBg = 'bg-gradient-to-b from-amber-50 to-orange-50/70 hover:from-amber-100 hover:to-orange-100/70';
+          }
+
+          html +=
+            '<button type="button" data-cal-day="' + d + '" class="' + cellBg + ' min-h-[58px] sm:min-h-[68px] p-1 sm:p-1.5 flex flex-col items-center justify-between transition-colors cursor-pointer">' +
+              '<span class="text-xs sm:text-sm font-bold ' + (isToday ? 'w-6 h-6 rounded-full bg-indigo-700 text-white flex items-center justify-center' : 'text-slate-900') + '">' +
+                d +
+              '</span>' +
+              (count > 0
+                ? '<span class="w-full text-center px-1 py-0.5 rounded-md text-[10px] sm:text-xs font-extrabold bg-gradient-to-r from-amber-500 to-orange-500 text-white leading-tight">' +
+                    count + ' org' +
+                  '</span>'
+                : '<span class="text-[10px] text-slate-300">-</span>') +
+            '</button>';
+        }
+
+        const totalCells = startOffset + daysInMonth;
+        const remainder = totalCells % 7;
+        if (remainder !== 0) {
+          for (let j = 0; j < 7 - remainder; j++) {
+            html += '<div class="min-h-[58px] sm:min-h-[68px] bg-slate-50/70"></div>';
+          }
+        }
+
+        html += '</div></div>';
+        container.innerHTML = html;
+
+        const dayMembers = byDay[selectedCalendarDay] || [];
+        let detailHtml =
+          '<div class="rounded-2xl border border-indigo-200 bg-gradient-to-br from-blue-50/80 via-indigo-50/50 to-purple-50/60 p-3.5 sm:p-4 space-y-3">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<h4 class="text-sm sm:text-base font-bold text-indigo-950">' +
+                'Senarai Hari Lahir: ' + selectedCalendarDay + ' ' + escapeHtml(monthName) +
+              '</h4>' +
+              '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-900 border border-indigo-300">' +
+                dayMembers.length + ' Ahli' +
+              '</span>' +
+            '</div>';
+
+        if (dayMembers.length === 0) {
+          detailHtml +=
+            '<p class="text-xs sm:text-sm text-slate-600 bg-white rounded-xl border border-blue-100 p-3 text-center">' +
+              'Tiada ahli yang menyambut hari lahir pada ' + selectedCalendarDay + ' ' + escapeHtml(monthName) + '.' +
+            '</p>';
+        } else {
+          detailHtml += dayMembers.map(m => {
+            const sent = isSentThisYear(m);
+            const hasMemberNo = Boolean(String(m.noAhli || '').trim() && String(m.noAhli || '').trim() !== '-');
+            return (
+              '<div class="bg-gradient-to-r from-white via-blue-50/40 to-indigo-50/40 rounded-xl border border-blue-200 border-l-4 ' + (sent ? 'border-l-emerald-500' : 'border-l-amber-500') + ' p-3.5 space-y-2.5 shadow-2xs">' +
+                '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
+                  (hasMemberNo
+                    ? '<span class="inline-flex items-center text-[11px] font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md whitespace-nowrap">No Ahli: ' + escapeHtml(m.noAhli) + '</span>'
+                    : '<span></span>') +
+                  '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ' + (sent ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-amber-100 text-amber-900 border border-amber-300') + '">' +
+                    (sent ? 'Sudah Dihantar' : 'Belum Dihantar') +
+                  '</span>' +
+                '</div>' +
+                '<div class="w-full">' +
+                  '<p class="text-sm font-extrabold text-indigo-950 leading-snug break-normal">' + escapeHtml(m.nama || '-') + '</p>' +
+                '</div>' +
+                renderEightFields(m) +
+                '<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-blue-100">' +
+                  '<button type="button" data-action="open-card" data-id="' + escapeHtml(m.id) + '" class="btn-primary px-3 py-1.5 text-xs cursor-pointer">Jana Kad</button>' +
+                  '<button type="button" data-action="whatsapp-direct" data-id="' + escapeHtml(m.id) + '" class="btn-whatsapp px-3 py-1.5 text-xs cursor-pointer">WhatsApp</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        detailHtml += '</div>';
+        detailsContainer.innerHTML = detailHtml;
+      }
+
+      /* Papar Studio Kad & WhatsApp */
+      function renderCardStudio() {
+        const select = document.getElementById('card-member-select');
+        if (!select) return;
+
+        if (state.members.length === 0) {
+          select.innerHTML = '<option value="">Tiada ahli berdaftar</option>';
+          return;
+        }
+
+        select.innerHTML = state.members.map(m => {
+          const parsed = parseBirthDate(m.tarikhLahir, m.noKp);
+          const dob = parsed ? parsed.formatted : (m.tarikhLahir || '-');
+          return '<option value="' + escapeHtml(m.id) + '">' + escapeHtml(m.nama + ' (' + (m.noAhli || '-') + ' · ' + dob + ')') + '</option>';
+        }).join('');
+
+        if (!selectedStudioMemberId || !state.members.some(m => m.id === selectedStudioMemberId)) {
+          selectedStudioMemberId = state.members[0].id;
+        }
+        select.value = selectedStudioMemberId;
+
+        const member = state.members.find(m => m.id === selectedStudioMemberId);
+        if (!member) return;
+
+        const wishInput = document.getElementById('card-message-input');
+        if (!wishInput.value.trim()) {
+          wishInput.value = state.settings.defaultWish || DEFAULT_WISH_TEXT;
+        }
+
+        const parsed = parseBirthDate(member.tarikhLahir, member.noKp);
+        const dobDisplay = parsed ? parsed.formatted : (member.tarikhLahir || '-');
+
+        document.getElementById('card-dob-label').textContent = 'Tarikh Lahir: ' + dobDisplay;
+        document.getElementById('card-name-label').textContent = member.nama || 'NAMA AHLI';
+        document.getElementById('card-wish-label').textContent = wishInput.value;
+
+        const sent = isSentThisYear(member);
+        const statusPill = document.getElementById('card-status-pill');
+        const toggleBtn = document.getElementById('btn-toggle-sent-studio');
+        if (sent) {
+          statusPill.textContent = 'Sudah Dihantar (' + new Date().getFullYear() + ')';
+          statusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300';
+          toggleBtn.textContent = 'Tanda Belum Dihantar';
+        } else {
+          statusPill.textContent = 'Belum Dihantar';
+          statusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300';
+          toggleBtn.textContent = 'Tanda Sudah Dihantar';
+        }
+      }
+
+      /* Muat turun imej kad hari lahir sebagai PNG */
+      function downloadCardAsPng() {
+        const member = state.members.find(m => m.id === selectedStudioMemberId);
+        if (!member) return;
+        const theme = document.getElementById('card-theme-select').value;
+        const wish = document.getElementById('card-message-input').value || state.settings.defaultWish || DEFAULT_WISH_TEXT;
+        const org = state.settings.orgName || 'SISTEM KAD HARI LAHIR AHLI';
+        const parsed = parseBirthDate(member.tarikhLahir, member.noKp);
+        const dobDisplay = parsed ? parsed.formatted : (member.tarikhLahir || '-');
+
+        const palettes = {
+          'card-theme-royal': ['#1e1b4b', '#4c1d95', '#f59e0b'],
+          'card-theme-emerald': ['#064e3b', '#047857', '#fbbf24'],
+          'card-theme-crimson': ['#7f1d1d', '#be123c', '#fde68a'],
+          'card-theme-navy': ['#0f172a', '#1e40af', '#38bdf8']
+        };
+        const colors = palettes[theme] || palettes['card-theme-royal'];
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 900;
+        canvas.height = 560;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, 900, 560);
+        grad.addColorStop(0, colors[0]);
+        grad.addColorStop(1, colors[1]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 900, 560);
+
+        ctx.strokeStyle = colors[2];
+        ctx.lineWidth = 8;
+        ctx.strokeRect(20, 20, 860, 520);
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 22px Inter, sans-serif';
+        ctx.fillText('Tarikh Lahir: ' + dobDisplay, 56, 86);
+
+        ctx.fillStyle = colors[2];
+        ctx.font = 'bold 20px Inter, sans-serif';
+        ctx.fillText('SELAMAT HARI LAHIR', 56, 134);
+
+        ctx.fillStyle = '#ffffff';
+        const fullName = String(member.nama || 'NAMA AHLI').trim();
+        let nameFontSize = 36;
+        ctx.font = 'bold ' + nameFontSize + 'px Inter, sans-serif';
+        const maxTextWidth = 788;
+        let nameLines = [];
+
+        if (ctx.measureText(fullName).width <= maxTextWidth) {
+          nameLines = [fullName];
+        } else {
+          const nameWords = fullName.split(/\s+/);
+          let curNameLine = '';
+          nameWords.forEach(w => {
+            const testLine = curNameLine ? curNameLine + ' ' + w : w;
+            if (ctx.measureText(testLine).width > maxTextWidth && curNameLine) {
+              nameLines.push(curNameLine);
+              curNameLine = w;
+            } else {
+              curNameLine = testLine;
+            }
+          });
+          if (curNameLine) nameLines.push(curNameLine);
+
+          if (nameLines.length > 2) {
+            nameFontSize = 28;
+            ctx.font = 'bold ' + nameFontSize + 'px Inter, sans-serif';
+            nameLines = [];
+            curNameLine = '';
+            nameWords.forEach(w => {
+              const testLine = curNameLine ? curNameLine + ' ' + w : w;
+              if (ctx.measureText(testLine).width > maxTextWidth && curNameLine) {
+                nameLines.push(curNameLine);
+                curNameLine = w;
+              } else {
+                curNameLine = testLine;
+              }
+            });
+            if (curNameLine) nameLines.push(curNameLine);
+          }
+        }
+
+        let nameY = nameLines.length > 1 ? 174 : 186;
+        nameLines.slice(0, 2).forEach(nl => {
+          ctx.fillText(nl, 56, nameY);
+          nameY += nameFontSize + 6;
+        });
+
+        const dividerY = nameLines.length > 1 ? 232 : 218;
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(56, dividerY);
+        ctx.lineTo(844, dividerY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'italic 23px Inter, sans-serif';
+        const words = wish.split(/\s+/);
+        let line = '';
+        let y = dividerY + 46;
+        words.forEach(w => {
+          const test = line + w + ' ';
+          if (ctx.measureText(test).width > 780) {
+            ctx.fillText(line.trim(), 56, y);
+            line = w + ' ';
+            y += 34;
+          } else {
+            line = test;
+          }
+        });
+        if (line.trim() && y <= 415) {
+          ctx.fillText(line.trim(), 56, y);
+        }
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.24)';
+        ctx.beginPath();
+        ctx.moveTo(56, 445);
+        ctx.lineTo(844, 445);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '600 18px Inter, sans-serif';
+        ctx.fillText('Ikhlas daripada,', 56, 480);
+
+        ctx.fillStyle = colors[2];
+        ctx.font = 'bold 24px Inter, sans-serif';
+        ctx.fillText(org.slice(0, 48), 56, 512);
+
+        const link = document.createElement('a');
+        link.download = 'kad_harilahir_' + (member.noAhli || 'ahli') + '.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Imej kad hari lahir berjaya dimuat turun.', 'success');
+      }
+
+      /* Tukar status penghantaran kad bagi ahli */
+      function toggleMemberSent(memberId) {
+        const idx = state.members.findIndex(m => m.id === memberId);
+        if (idx === -1) return;
+        const currentYear = new Date().getFullYear();
+        const currentlySent = Number(state.members[idx].sentYear) === currentYear;
+        state.members[idx].sentYear = currentlySent ? null : currentYear;
+        saveData(false);
+        refreshAllViews();
+        showToast(
+          currentlySent ? 'Status ditukar kepada Belum Dihantar.' : 'Kad ditanda Sudah Dihantar.',
+          'success'
+        );
+      }
+
+      /* Tandakan sudah dihantar secara automatik apabila WhatsApp dibuka */
+      function markMemberSent(memberId) {
+        const idx = state.members.findIndex(m => m.id === memberId);
+        if (idx === -1) return;
+        state.members[idx].sentYear = new Date().getFullYear();
+        saveData(false);
+        refreshAllViews();
+      }
+
+      /* Buka pautan WhatsApp dengan selamat pada telefon dan pelayar moden */
+      function openWhatsAppForMember(memberId, customWish) {
+        const member = state.members.find(m => m.id === memberId);
+        if (!member) {
+          showToast('Rekod ahli tidak ditemui.', 'error');
+          return;
+        }
+        const url = buildWhatsAppUrl(member, customWish);
+        markMemberSent(memberId);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        setTimeout(function () {
+          if (!document.hidden) {
+            window.location.href = url;
+          }
+        }, 450);
+      }
+
+      /* Segarkan semua paparan */
+      function refreshAllViews() {
+        applyBranding();
+        updateSyncInfo();
+        renderDashboard();
+        renderMembersList();
+        renderCalendar();
+        renderCardStudio();
+      }
+
+      /* Tukar tab aktif */
+      function switchTab(tabName) {
+        activeTab = tabName;
+        const tabs = ['dashboard', 'members', 'calendar', 'card', 'settings'];
+        tabs.forEach(t => {
+          const sec = document.getElementById('tab-' + t);
+          if (sec) sec.classList.toggle('hidden', t !== tabName);
+        });
+        document.querySelectorAll('#bottom-nav-bar .tab-pill').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+        });
+        refreshAllViews();
+      }
+
+      /* Buka modal Tambah atau Edit ahli */
+      function openMemberModal(memberId) {
+        const modal = document.getElementById('member-modal');
+        const title = document.getElementById('modal-member-title');
+        document.getElementById('member-form').reset();
+
+        if (memberId) {
+          const m = state.members.find(x => x.id === memberId);
+          if (!m) return;
+          title.textContent = 'Kemaskini Rekod Ahli (8 Tajuk)';
+          document.getElementById('form-member-internal-id').value = m.id;
+          document.getElementById('f-no-ahli').value = m.noAhli || '';
+          document.getElementById('f-nama').value = m.nama || '';
+          document.getElementById('f-no-kp').value = m.noKp || '';
+          document.getElementById('f-nama-cawangan').value = m.namaCawangan || '';
+          document.getElementById('f-nama-bahagian').value = m.namaBahagian || '';
+          document.getElementById('f-pdm').value = m.pdm || '';
+          document.getElementById('f-tarikh-lahir').value = m.tarikhLahir || '';
+          document.getElementById('f-no-tel').value = m.noTel || '';
+        } else {
+          title.textContent = 'Tambah Ahli Baharu (8 Tajuk)';
+          document.getElementById('form-member-internal-id').value = '';
+        }
+
+        modal.classList.remove('hidden');
+      }
+
+      function closeMemberModal() {
+        document.getElementById('member-modal').classList.add('hidden');
+      }
+
+      /* Penghurai CSV pintar yang menyokong 8 tajuk utama */
+      function parseCsvLine(line, delimiter) {
+        const result = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === delimiter && !inQuotes) {
+            result.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        result.push(cur.trim());
+        return result;
+      }
+
+      /* Pecahkan teks CSV kepada baris rekod dengan mengambil kira petikan berbilang baris */
+      function splitCsvRows(csvText) {
+        const rows = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < csvText.length; i++) {
+          const ch = csvText[i];
+          if (ch === '"') {
+            if (inQuotes && csvText[i + 1] === '"') {
+              cur += '""';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+              cur += ch;
+            }
+          } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+            if (ch === '\r' && csvText[i + 1] === '\n') {
+              i++;
+            }
+            if (cur.trim().length > 0) {
+              rows.push(cur);
+            }
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        if (cur.trim().length > 0) {
+          rows.push(cur);
+        }
+        return rows;
+      }
+
+      function handleCsvImport(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const text = String(e.target.result || '').replace(/^\uFEFF/, '');
+            const lines = splitCsvRows(text);
+            if (lines.length < 2) {
+              showToast('Fail CSV kosong atau tiada baris data.', 'error');
+              return;
+            }
+
+            const firstLine = lines[0];
+            let delimiter = ',';
+            if (firstLine.includes('\t') && !firstLine.includes(',')) {
+              delimiter = '\t';
+            } else if (firstLine.includes(';') && !firstLine.includes(',')) {
+              delimiter = ';';
+            }
+
+            const headers = parseCsvLine(firstLine, delimiter).map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
+
+            const findCol = (keywords, fallbackIdx) => {
+              const found = headers.findIndex(h => keywords.some(k => h === k || h.includes(k)));
+              return found !== -1 ? found : fallbackIdx;
+            };
+
+            const idxNoAhli = findCol(['noahli', 'ahli', 'id'], 0);
+            const idxNama = findCol(['nama', 'name'], 1);
+            const idxNoKp = findCol(['nokp', 'kp', 'ic', 'kadpengenalan'], 2);
+            const idxCaw = findCol(['namacawangan', 'cawangan', 'caw'], 3);
+            const idxBah = findCol(['namabahagian', 'bahagian', 'bah'], 4);
+            const idxPdm = findCol(['pdm'], 5);
+            const idxDob = findCol(['tarikhlahir', 'lahir', 'dob', 'tarikh'], 6);
+            const idxTel = findCol(['notel', 'tel', 'telefon', 'hp', 'phone', 'bimbit'], 7);
+
+            let added = 0;
+
+            for (let i = 1; i < lines.length; i++) {
+              const cols = parseCsvLine(lines[i], delimiter);
+              const nama = (cols[idxNama] || '').replace(/\s+/g, ' ').trim();
+              const noAhli = expandScientificNumber(cols[idxNoAhli] || '').replace(/\s+/g, ' ').trim();
+              const noKp = expandScientificNumber(cols[idxNoKp] || '').replace(/\s+/g, '').trim();
+              if (!nama && !noAhli && !noKp) continue;
+
+              const tarikhRaw = expandScientificNumber(cols[idxDob] || '').replace(/\s+/g, ' ').trim();
+              const parsedDob = parseBirthDate(tarikhRaw, noKp);
+              const finalDob = parsedDob ? parsedDob.formatted : tarikhRaw;
+              const telRaw = expandScientificNumber(cols[idxTel] || '').replace(/\s+/g, '').trim();
+              const finalTel = (!telRaw || telRaw === '0') ? '-' : telRaw;
+
+              const record = {
+                id: 'm_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+                noAhli: (!noAhli || noAhli === '-') ? '' : noAhli,
+                nama: nama || 'TANPA NAMA',
+                noKp: noKp,
+                namaCawangan: (cols[idxCaw] || '').replace(/\s+/g, ' ').trim(),
+                namaBahagian: (cols[idxBah] || '').replace(/\s+/g, ' ').trim(),
+                pdm: (cols[idxPdm] || '').replace(/\s+/g, ' ').trim(),
+                tarikhLahir: finalDob,
+                noTel: finalTel,
+                sentYear: null
+              };
+
+              state.members.push(record);
+              added++;
+            }
+
+            saveData(false);
+            refreshAllViews();
+            showToast('Import CSV selesai: ' + added + ' rekod ahli dimasukkan.', 'success');
+          } catch (err) {
+            console.error('Ralat import CSV:', err);
+            showToast('Gagal memproses fail CSV. Sila semak format fail.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* Eksport 8 tajuk utama ke fail CSV */
+      function exportMembersCsv() {
+        const headers = ['No Ahli', 'Nama', 'No KP', 'Nama Cawangan', 'Nama Bahagian', 'PDM', 'Tarikh Lahir', 'No Tel'];
+        const rows = state.members.map(m => [
+          m.noAhli || '',
+          m.nama || '',
+          m.noKp || '',
+          m.namaCawangan || '',
+          m.namaBahagian || '',
+          m.pdm || '',
+          m.tarikhLahir || '',
+          m.noTel || ''
+        ].map(val => '"' + String(val).replace(/"/g, '""') + '"').join(','));
+
+        const csvContent = '\uFEFF' + headers.join(',') + '\n' + rows.join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'senarai_ahli_kad_harilahir.csv';
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast('Fail CSV berjaya dieksport.', 'success');
+      }
+
+      /* Eksport & Pulih sandaran JSON penuh untuk selaras Telefon <-> Laptop */
+      function exportBackupJson() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'sandaran_kad_harilahir.json';
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast('Fail sandaran JSON berjaya dimuat turun.', 'success');
+      }
+
+      function importBackupJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const parsed = JSON.parse(String(e.target.result || ''));
+            if (!parsed || !Array.isArray(parsed.members)) {
+              showToast('Format fail sandaran JSON tidak sah.', 'error');
+              return;
+            }
+            state.settings = Object.assign({}, state.settings, parsed.settings || {});
+            state.members = parsed.members;
+            saveData(false);
+            refreshAllViews();
+            showToast('Data berjaya dipulihkan dan diselaraskan (' + state.members.length + ' ahli).', 'success');
+          } catch (err) {
+            showToast('Gagal membaca fail sandaran JSON.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* Kawalan Log Masuk */
+      function unlockApp() {
+        sessionStorage.setItem(SESSION_KEY, '1');
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('app-screen').classList.remove('hidden');
+        document.getElementById('bottom-nav-bar').classList.remove('hidden');
+        refreshAllViews();
+      }
+
+      function lockApp() {
+        sessionStorage.removeItem(SESSION_KEY);
+        document.getElementById('app-screen').classList.add('hidden');
+        document.getElementById('bottom-nav-bar').classList.add('hidden');
+        document.getElementById('login-screen').classList.remove('hidden');
+        document.getElementById('login-password').value = '';
+      }
+
+      /* Pasang semua pendengar acara */
+      function bindEvents() {
+        // Log masuk
+        document.getElementById('login-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const idVal = document.getElementById('login-id').value.trim();
+          const pwVal = document.getElementById('login-password').value.trim();
+          const errEl = document.getElementById('login-error');
+
+          if (idVal === state.settings.adminId && pwVal === state.settings.adminPw) {
+            errEl.classList.add('hidden');
+            unlockApp();
+            showToast('Selamat datang kembali, ' + idVal + '.', 'success');
+          } else {
+            errEl.classList.remove('hidden');
+          }
+        });
+
+        // Kunci aplikasi
+        document.getElementById('btn-lock-app').addEventListener('click', lockApp);
+
+        // Navigasi Tab
+        document.querySelectorAll('#bottom-nav-bar .tab-pill').forEach(btn => {
+          btn.addEventListener('click', function () {
+            switchTab(this.getAttribute('data-tab'));
+          });
+        });
+
+        // Modal Tambah / Edit Ahli
+        document.getElementById('btn-open-add-modal').addEventListener('click', () => openMemberModal(null));
+        document.getElementById('btn-close-member-modal').addEventListener('click', closeMemberModal);
+        document.getElementById('btn-cancel-member-modal').addEventListener('click', closeMemberModal);
+
+        document.getElementById('member-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const internalId = document.getElementById('form-member-internal-id').value;
+          const noAhli = document.getElementById('f-no-ahli').value.trim();
+          const nama = document.getElementById('f-nama').value.trim();
+          const noKp = document.getElementById('f-no-kp').value.trim();
+          const namaCawangan = document.getElementById('f-nama-cawangan').value.trim();
+          const namaBahagian = document.getElementById('f-nama-bahagian').value.trim();
+          const pdm = document.getElementById('f-pdm').value.trim();
+          const tarikhRaw = document.getElementById('f-tarikh-lahir').value.trim();
+          const noTel = document.getElementById('f-no-tel').value.trim();
+
+          if (!noAhli || !nama || !noKp || !tarikhRaw || !noTel) {
+            showToast('Sila lengkapkan semua medan bertanda *.', 'error');
+            return;
+          }
+
+          const parsed = parseBirthDate(tarikhRaw, noKp);
+          const finalDob = parsed ? parsed.formatted : tarikhRaw;
+
+          if (internalId) {
+            const idx = state.members.findIndex(m => m.id === internalId);
+            if (idx !== -1) {
+              state.members[idx] = Object.assign({}, state.members[idx], {
+                noAhli, nama, noKp, namaCawangan, namaBahagian, pdm, tarikhLahir: finalDob, noTel
+              });
+            }
+            showToast('Rekod ahli berjaya dikemas kini.', 'success');
+          } else {
+            state.members.unshift({
+              id: 'm_' + Date.now(),
+              noAhli, nama, noKp, namaCawangan, namaBahagian, pdm, tarikhLahir: finalDob, noTel,
+              sentYear: null
+            });
+            showToast('Ahli baharu berjaya disimpan.', 'success');
+          }
+
+          saveData(false);
+          closeMemberModal();
+          refreshAllViews();
+        });
+
+        // Delegasi tindakan pada kad ahli (Dashboard, Senarai Ahli, Kalendar)
+        document.getElementById('app-screen').addEventListener('click', function (e) {
+          const calDayBtn = e.target.closest('[data-cal-day]');
+          if (calDayBtn) {
+            selectedCalendarDay = parseInt(calDayBtn.getAttribute('data-cal-day'), 10);
+            renderCalendar();
+            return;
+          }
+
+          const actionEl = e.target.closest('[data-action]');
+          if (!actionEl) return;
+          const action = actionEl.getAttribute('data-action');
+          const id = actionEl.getAttribute('data-id');
+
+          if (action === 'open-card') {
+            selectedStudioMemberId = id;
+            switchTab('card');
+          } else if (action === 'whatsapp-direct') {
+            openWhatsAppForMember(id);
+          } else if (action === 'toggle-sent') {
+            toggleMemberSent(id);
+          } else if (action === 'edit-member') {
+            openMemberModal(id);
+          } else if (action === 'delete-member') {
+            openConfirm('Adakah anda pasti mahu memadam rekod ahli ini secara kekal?', function () {
+              state.members = state.members.filter(m => m.id !== id);
+              saveData(false);
+              refreshAllViews();
+              showToast('Rekod ahli telah dipadam.', 'success');
+            });
+          }
+        });
+
+        // Carian & Penapis Senarai Ahli
+        document.getElementById('member-search-input').addEventListener('input', renderMembersList);
+        document.getElementById('member-status-filter').addEventListener('change', renderMembersList);
+        document.getElementById('member-month-filter').addEventListener('change', renderMembersList);
+        document.getElementById('member-branch-filter').addEventListener('change', renderMembersList);
+
+        // Kawalan Kalendar Bulanan
+        document.getElementById('calendar-month-filter').addEventListener('change', function () {
+          selectedCalendarMonth = parseInt(this.value, 10) || 1;
+          renderCalendar();
+        });
+
+        document.getElementById('btn-prev-month').addEventListener('click', function () {
+          selectedCalendarMonth = selectedCalendarMonth === 1 ? 12 : selectedCalendarMonth - 1;
+          renderCalendar();
+        });
+
+        document.getElementById('btn-next-month').addEventListener('click', function () {
+          selectedCalendarMonth = selectedCalendarMonth === 12 ? 1 : selectedCalendarMonth + 1;
+          renderCalendar();
+        });
+
+        // Import & Eksport CSV (Header dan Tab Ahli)
+        document.getElementById('header-csv-import-input').addEventListener('change', function (e) {
+          handleCsvImport(e.target.files[0]);
+          e.target.value = '';
+        });
+        document.getElementById('csv-import-input').addEventListener('change', function (e) {
+          handleCsvImport(e.target.files[0]);
+          e.target.value = '';
+        });
+        document.getElementById('btn-export-csv').addEventListener('click', exportMembersCsv);
+
+        // Kawalan Studio Kad & WhatsApp
+        document.getElementById('card-member-select').addEventListener('change', function () {
+          selectedStudioMemberId = this.value;
+          renderCardStudio();
+        });
+
+        document.getElementById('card-theme-select').addEventListener('change', function () {
+          const cardEl = document.getElementById('birthday-card-preview');
+          cardEl.className = this.value + ' rounded-2xl p-4 sm:p-6 flex flex-col justify-between min-h-[300px] space-y-4 relative overflow-hidden';
+        });
+
+        document.getElementById('card-message-input').addEventListener('input', function () {
+          document.getElementById('card-wish-label').textContent = this.value;
+        });
+
+        document.getElementById('btn-send-whatsapp-card').addEventListener('click', function () {
+          const member = state.members.find(m => m.id === selectedStudioMemberId);
+          if (!member) {
+            showToast('Sila pilih ahli terlebih dahulu.', 'error');
+            return;
+          }
+          const customWish = document.getElementById('card-message-input').value;
+          openWhatsAppForMember(member.id, customWish);
+        });
+
+        document.getElementById('btn-download-card-png').addEventListener('click', downloadCardAsPng);
+
+        document.getElementById('btn-copy-whatsapp-text').addEventListener('click', function () {
+          const member = state.members.find(m => m.id === selectedStudioMemberId);
+          if (!member) return;
+          const wish = document.getElementById('card-message-input').value || state.settings.defaultWish || DEFAULT_WISH_TEXT;
+          const parsed = parseBirthDate(member.tarikhLahir, member.noKp);
+          const dobDisplay = parsed ? parsed.formatted : (member.tarikhLahir || '-');
+          const text =
+            'SELAMAT HARI LAHIR\n' +
+            'Tarikh Lahir: ' + dobDisplay + '\n\n' +
+            'Kepada: ' + (member.nama || '') + '\n\n' +
+            wish + '\n\n' +
+            'Ikhlas daripada,\n' + (state.settings.orgName || 'SISTEM KAD HARI LAHIR AHLI');
+
+          const tempArea = document.createElement('textarea');
+          tempArea.value = text;
+          document.body.appendChild(tempArea);
+          tempArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempArea);
+          showToast('Teks ucapan hari lahir berjaya disalin.', 'success');
+        });
+
+        document.getElementById('btn-toggle-sent-studio').addEventListener('click', function () {
+          if (selectedStudioMemberId) {
+            toggleMemberSent(selectedStudioMemberId);
+          }
+        });
+
+        // Muat naik fail gambar logo terus dari peranti
+        document.getElementById('set-logo-file').addEventListener('change', function (e) {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              const canvas = document.createElement('canvas');
+              const maxSize = 180;
+              let w = img.width;
+              let h = img.height;
+              if (w > h && w > maxSize) {
+                h = Math.round(h * (maxSize / w));
+                w = maxSize;
+              } else if (h >= w && h > maxSize) {
+                w = Math.round(w * (maxSize / h));
+                h = maxSize;
+              }
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL('image/png');
+              document.getElementById('set-logo-url').value = dataUrl;
+              state.settings.logoUrl = dataUrl;
+              saveData(false);
+              applyBranding();
+              showToast('Logo organisasi berjaya dimuat naik.', 'success');
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
+
+        // Simpan Tetapan Organisasi
+        document.getElementById('btn-save-settings').addEventListener('click', function () {
+          const newOrg = document.getElementById('set-org-name').value.trim() || 'SISTEM KAD HARI LAHIR AHLI';
+          const newLogo = document.getElementById('set-logo-url').value.trim();
+          const newWish = document.getElementById('set-default-wish').value.trim() || DEFAULT_WISH_TEXT;
+          const newId = document.getElementById('set-admin-id').value.trim() || 'admin';
+          const newPw = document.getElementById('set-admin-pw').value.trim() || '123456';
+
+          state.settings.orgName = newOrg;
+          state.settings.logoUrl = newLogo;
+          state.settings.defaultWish = newWish;
+          state.settings.adminId = newId;
+          state.settings.adminPw = newPw;
+
+          document.getElementById('card-message-input').value = newWish;
+          saveData(false);
+          refreshAllViews();
+          showToast('Tetapan organisasi dan keselamatan berjaya disimpan.', 'success');
+        });
+
+        // Eksport / Import Sandaran JSON
+        document.getElementById('btn-export-json').addEventListener('click', exportBackupJson);
+        document.getElementById('json-import-input').addEventListener('change', function (e) {
+          importBackupJson(e.target.files[0]);
+          e.target.value = '';
+        });
+
+        // Kosongkan Semua Rekod Ahli
+        document.getElementById('btn-clear-all-members').addEventListener('click', function () {
+          openConfirm('Adakah anda pasti mahu mengosongkan semua rekod ahli supaya anda boleh mengimport fail CSV baharu?', function () {
+            state.members = [];
+            selectedStudioMemberId = null;
+            saveData(false);
+            refreshAllViews();
+            showToast('Semua rekod ahli telah dikosongkan. Sedia untuk Import CSV.', 'success');
+          });
+        });
+
+        // Tetapkan Semula Data Contoh
+        document.getElementById('btn-reset-demo').addEventListener('click', function () {
+          openConfirm('Tetapkan semula senarai kepada 4 contoh ahli asal (8 tajuk utama)?', function () {
+            state.members = getDefaultMembers();
+            saveData(false);
+            refreshAllViews();
+            showToast('Data contoh 8 medan telah dipulihkan.', 'success');
+          });
+        });
+
+        // Butang Modal Pengesahan
+        document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
+        document.getElementById('btn-confirm-ok').addEventListener('click', function () {
+          if (typeof pendingConfirmCallback === 'function') {
+            pendingConfirmCallback();
+          }
+          closeConfirm();
+        });
+      }
+
+      /* Mulakan aplikasi apabila halaman sedia */
+      window.addEventListener('DOMContentLoaded', function () {
+        loadData();
+        applyBranding();
+        bindEvents();
+
+        if (sessionStorage.getItem(SESSION_KEY) === '1') {
+          unlockApp();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
