@@ -778,6 +778,15 @@
 
       const DEFAULT_WISH_TEXT = 'Semoga setiap langkah hidupmu sentiasa diiringi rahmat Ilahi, kesihatan yang berpanjangan, ketenangan hati, serta kebahagiaan bersama insan tersayang. Selamat menyambut hari kelahiran yang penuh bermakna.';
 
+      /* Bersihkan nilai No Ahli yang terisi ID dalaman (m_...) */
+      function sanitizeMemberNo(val) {
+        const s = String(val || '').trim();
+        if (!s || s === '-' || /^m_\d+/i.test(s)) {
+          return '';
+        }
+        return s;
+      }
+
       /* Data contoh lengkap 8 tajuk utama supaya terus sedia diuji */
       function getDefaultMembers() {
         const now = new Date();
@@ -907,8 +916,19 @@
               if (!state.settings.defaultWish || state.settings.defaultWish.indexOf('Semoga dipanjangkan umur dalam keberkatan') !== -1) {
                 state.settings.defaultWish = DEFAULT_WISH_TEXT;
               }
-              state.members = Array.isArray(parsed.members) ? parsed.members : getDefaultMembers();
+              const rawMembers = Array.isArray(parsed.members) ? parsed.members : getDefaultMembers();
+              let cleanedCount = 0;
+              state.members = rawMembers.map(m => {
+                const cleanedNo = sanitizeMemberNo(m.noAhli);
+                if (cleanedNo !== String(m.noAhli || '').trim()) {
+                  cleanedCount++;
+                }
+                return Object.assign({}, m, { noAhli: cleanedNo });
+              });
               state.lastSaved = parsed.lastSaved || new Date().toLocaleString('ms-MY');
+              if (cleanedCount > 0) {
+                saveData(true);
+              }
               return;
             }
           }
@@ -1079,8 +1099,9 @@
       function renderEightFields(m) {
         const parsed = parseBirthDate(m.tarikhLahir, m.noKp);
         const dobText = parsed ? parsed.formatted : (m.tarikhLahir || '-');
+        const memberNoText = sanitizeMemberNo(m.noAhli) || '-';
         const rows = [
-          { label: 'No Ahli', value: m.noAhli || '-', labelCls: 'text-blue-700', valCls: 'text-slate-900 font-semibold' },
+          { label: 'No Ahli', value: memberNoText, labelCls: 'text-blue-700', valCls: 'text-slate-900 font-semibold' },
           { label: 'Nama', value: m.nama || '-', labelCls: 'text-indigo-800', valCls: 'text-slate-900 font-bold' },
           { label: 'No KP', value: m.noKp || '-', labelCls: 'text-violet-700', valCls: 'text-slate-900 font-semibold' },
           { label: 'Nama Cawangan', value: m.namaCawangan || '-', labelCls: 'text-teal-700', valCls: 'text-slate-900 font-semibold' },
@@ -1105,7 +1126,7 @@
       /* Jana satu kad rekod ahli lengkap dengan tindakan */
       function renderMemberCard(m, showDelete) {
         const sent = isSentThisYear(m);
-        const hasMemberNo = Boolean(String(m.noAhli || '').trim() && String(m.noAhli || '').trim() !== '-');
+        const cleanMemberNo = sanitizeMemberNo(m.noAhli);
         const statusBadge = sent
           ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 whitespace-nowrap">Sudah Dihantar</span>'
           : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap">Belum Dihantar</span>';
@@ -1116,8 +1137,8 @@
           '<div class="' + cardAccentClass + ' p-3.5 sm:p-4 space-y-2.5">' +
             '<div class="space-y-1.5">' +
               '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
-                (hasMemberNo
-                  ? '<span class="inline-flex items-center text-[11px] font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md whitespace-nowrap">No Ahli: ' + escapeHtml(m.noAhli) + '</span>'
+                (cleanMemberNo
+                  ? '<span class="inline-flex items-center text-[11px] font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md whitespace-nowrap">No Ahli: ' + escapeHtml(cleanMemberNo) + '</span>'
                   : '<span></span>') +
                 statusBadge +
               '</div>' +
@@ -1222,7 +1243,7 @@
 
           if (!query) return true;
           const haystack = [
-            m.noAhli, m.nama, m.noKp, m.namaCawangan,
+            sanitizeMemberNo(m.noAhli), m.nama, m.noKp, m.namaCawangan,
             m.namaBahagian, m.pdm, m.tarikhLahir, m.noTel
           ].join(' ').toLowerCase();
           return haystack.includes(query);
@@ -1353,12 +1374,12 @@
         } else {
           detailHtml += dayMembers.map(m => {
             const sent = isSentThisYear(m);
-            const hasMemberNo = Boolean(String(m.noAhli || '').trim() && String(m.noAhli || '').trim() !== '-');
+            const cleanMemberNo = sanitizeMemberNo(m.noAhli);
             return (
               '<div class="bg-gradient-to-r from-white via-blue-50/40 to-indigo-50/40 rounded-xl border border-blue-200 border-l-4 ' + (sent ? 'border-l-emerald-500' : 'border-l-amber-500') + ' p-3.5 space-y-2.5 shadow-2xs">' +
                 '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
-                  (hasMemberNo
-                    ? '<span class="inline-flex items-center text-[11px] font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md whitespace-nowrap">No Ahli: ' + escapeHtml(m.noAhli) + '</span>'
+                  (cleanMemberNo
+                    ? '<span class="inline-flex items-center text-[11px] font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md whitespace-nowrap">No Ahli: ' + escapeHtml(cleanMemberNo) + '</span>'
                     : '<span></span>') +
                   '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ' + (sent ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-amber-100 text-amber-900 border border-amber-300') + '">' +
                     (sent ? 'Sudah Dihantar' : 'Belum Dihantar') +
@@ -1394,7 +1415,8 @@
         select.innerHTML = state.members.map(m => {
           const parsed = parseBirthDate(m.tarikhLahir, m.noKp);
           const dob = parsed ? parsed.formatted : (m.tarikhLahir || '-');
-          return '<option value="' + escapeHtml(m.id) + '">' + escapeHtml(m.nama + ' (' + (m.noAhli || '-') + ' · ' + dob + ')') + '</option>';
+          const cleanNo = sanitizeMemberNo(m.noAhli) || '-';
+          return '<option value="' + escapeHtml(m.id) + '">' + escapeHtml(m.nama + ' (' + cleanNo + ' · ' + dob + ')') + '</option>';
         }).join('');
 
         if (!selectedStudioMemberId || !state.members.some(m => m.id === selectedStudioMemberId)) {
@@ -1561,7 +1583,7 @@
         ctx.fillText(org.slice(0, 48), 56, 512);
 
         const link = document.createElement('a');
-        link.download = 'kad_harilahir_' + (member.noAhli || 'ahli') + '.png';
+        link.download = 'kad_harilahir_' + (sanitizeMemberNo(member.noAhli) || 'ahli') + '.png';
         link.href = canvas.toDataURL('image/png');
         link.click();
         showToast('Imej kad hari lahir berjaya dimuat turun.', 'success');
@@ -1651,7 +1673,7 @@
           if (!m) return;
           title.textContent = 'Kemaskini Rekod Ahli (8 Tajuk)';
           document.getElementById('form-member-internal-id').value = m.id;
-          document.getElementById('f-no-ahli').value = m.noAhli || '';
+          document.getElementById('f-no-ahli').value = sanitizeMemberNo(m.noAhli);
           document.getElementById('f-nama').value = m.nama || '';
           document.getElementById('f-no-kp').value = m.noKp || '';
           document.getElementById('f-nama-cawangan').value = m.namaCawangan || '';
@@ -1770,7 +1792,7 @@
             for (let i = 1; i < lines.length; i++) {
               const cols = parseCsvLine(lines[i], delimiter);
               const nama = (cols[idxNama] || '').replace(/\s+/g, ' ').trim();
-              const noAhli = expandScientificNumber(cols[idxNoAhli] || '').replace(/\s+/g, ' ').trim();
+              const noAhli = sanitizeMemberNo(expandScientificNumber(cols[idxNoAhli] || '').replace(/\s+/g, ' ').trim());
               const noKp = expandScientificNumber(cols[idxNoKp] || '').replace(/\s+/g, '').trim();
               if (!nama && !noAhli && !noKp) continue;
 
@@ -1782,7 +1804,7 @@
 
               const record = {
                 id: 'm_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
-                noAhli: (!noAhli || noAhli === '-') ? '' : noAhli,
+                noAhli: noAhli,
                 nama: nama || 'TANPA NAMA',
                 noKp: noKp,
                 namaCawangan: (cols[idxCaw] || '').replace(/\s+/g, ' ').trim(),
@@ -1812,7 +1834,7 @@
       function exportMembersCsv() {
         const headers = ['No Ahli', 'Nama', 'No KP', 'Nama Cawangan', 'Nama Bahagian', 'PDM', 'Tarikh Lahir', 'No Tel'];
         const rows = state.members.map(m => [
-          m.noAhli || '',
+          sanitizeMemberNo(m.noAhli),
           m.nama || '',
           m.noKp || '',
           m.namaCawangan || '',
@@ -1856,7 +1878,7 @@
               return;
             }
             state.settings = Object.assign({}, state.settings, parsed.settings || {});
-            state.members = parsed.members;
+            state.members = parsed.members.map(m => Object.assign({}, m, { noAhli: sanitizeMemberNo(m.noAhli) }));
             saveData(false);
             refreshAllViews();
             showToast('Data berjaya dipulihkan dan diselaraskan (' + state.members.length + ' ahli).', 'success');
@@ -1920,7 +1942,7 @@
         document.getElementById('member-form').addEventListener('submit', function (e) {
           e.preventDefault();
           const internalId = document.getElementById('form-member-internal-id').value;
-          const noAhli = document.getElementById('f-no-ahli').value.trim();
+          const noAhli = sanitizeMemberNo(document.getElementById('f-no-ahli').value.trim());
           const nama = document.getElementById('f-nama').value.trim();
           const noKp = document.getElementById('f-no-kp').value.trim();
           const namaCawangan = document.getElementById('f-nama-cawangan').value.trim();
@@ -1929,7 +1951,7 @@
           const tarikhRaw = document.getElementById('f-tarikh-lahir').value.trim();
           const noTel = document.getElementById('f-no-tel').value.trim();
 
-          if (!noAhli || !nama || !noKp || !tarikhRaw || !noTel) {
+          if (!nama || !noKp || !tarikhRaw || !noTel) {
             showToast('Sila lengkapkan semua medan bertanda *.', 'error');
             return;
           }
